@@ -1,0 +1,42 @@
+{% extends 'lotto/base.html' %}
+{% block title %}판매 내역{% endblock %}
+
+{% block content %}
+<h3 class="mb-4">📊 전체 판매 내역</h3>
+
+<div class="card shadow">
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead class="table-dark">
+        <tr>
+          <th>#</th>
+          <th>사용자</th>
+          <th>회차</th>
+          <th>구매 방식</th>
+          <th>구매일시</th>
+          <th>라인 수</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ticket in tickets %}
+          <tr>
+            <td>{{ ticket.id }}</td>
+            <td>{{ ticket.user.username }}</td>
+            <td>{{ ticket.round.round_number }}회</td>
+            <td>
+              <span class="badge {% if ticket.purchase_type == 'auto' %}bg-info text-dark{% else %}bg-secondary{% endif %}">
+                {{ ticket.get_purchase_type_display }}
+              </span>
+            </td>
+            <td>{{ ticket.purchased_at|date:"Y-m-d H:i" }}</td>
+            <td>{{ ticket.lines.count }}줄</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-3">판매 내역이 없습니다.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<p class="mt-2 text-muted">총 {{ tickets.count }}건</p>
+{% endblock %}

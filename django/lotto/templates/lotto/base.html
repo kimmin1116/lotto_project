@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}LOTTO{% endblock %} - 6/45 로또</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background-color: #f8f9fa; }
+    .navbar-brand { font-weight: 800; font-size: 1.5rem; letter-spacing: 2px; color: #ffd700 !important; }
+    .lotto-ball {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 42px; height: 42px; border-radius: 50%;
+      font-weight: 700; font-size: 0.95rem; margin: 2px;
+      box-shadow: 2px 2px 5px rgba(0,0,0,0.25);
+      color: white;
+    }
+    .ball-1-10  { background: linear-gradient(135deg, #f5a623, #e68900); }
+    .ball-11-20 { background: linear-gradient(135deg, #4a90e2, #1a5fb4); }
+    .ball-21-30 { background: linear-gradient(135deg, #e74c3c, #c0392b); }
+    .ball-31-40 { background: linear-gradient(135deg, #888, #555); }
+    .ball-41-45 { background: linear-gradient(135deg, #27ae60, #1e8449); }
+    .ball-matched { box-shadow: 0 0 0 3px #ffd700, 2px 2px 5px rgba(0,0,0,0.25); }
+    .ball-bonus { box-shadow: 0 0 0 3px #ff69b4, 2px 2px 5px rgba(0,0,0,0.25); }
+    .rank-badge {
+      font-size: 1.2rem; font-weight: 700; padding: 8px 20px;
+      border-radius: 20px;
+    }
+  </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container">
+    <a class="navbar-brand" href="/">🎰 LOTTO</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navContent">
+      <ul class="navbar-nav ms-auto">
+        {% if user.is_authenticated %}
+          {% if user.is_admin %}
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'lotto:admin_dashboard' %}">관리자 대시보드</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'lotto:sales' %}">판매 내역</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'lotto:winners' %}">당첨 내역</a>
+            </li>
+          {% else %}
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'lotto:purchase' %}">복권 구매</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="{% url 'lotto:my_tickets' %}">내 티켓</a>
+            </li>
+          {% endif %}
+          <li class="nav-item">
+            <span class="nav-link text-warning">{{ user.username }}</span>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'accounts:logout' %}">로그아웃</a>
+          </li>
+        {% else %}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'accounts:login' %}">로그인</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'accounts:signup' %}">회원가입</a>
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="container py-4">
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+  {% block content %}{% endblock %}
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

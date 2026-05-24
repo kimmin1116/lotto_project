@@ -1,0 +1,73 @@
+{% extends 'lotto/base.html' %}
+{% block title %}메인{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <!-- 현재 회차 -->
+    <div class="card shadow mb-4">
+      <div class="card-header bg-primary text-white">
+        <h4 class="mb-0">🎯 현재 진행 회차</h4>
+      </div>
+      <div class="card-body text-center py-4">
+        {% if current_round %}
+          <h2 class="display-5 fw-bold text-primary">제 {{ current_round.round_number }}회</h2>
+          <p class="text-muted fs-5">추첨일: {{ current_round.draw_date }}</p>
+          <a href="{% url 'lotto:purchase' %}" class="btn btn-warning btn-lg px-5 mt-2">
+            🎟️ 지금 구매하기
+          </a>
+        {% else %}
+          <p class="text-muted fs-5">현재 진행 중인 회차가 없습니다.</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- 최근 당첨 번호 -->
+    {% if recent_rounds %}
+    <div class="card shadow">
+      <div class="card-header bg-dark text-white">
+        <h5 class="mb-0">📋 최근 당첨 번호</h5>
+      </div>
+      <div class="card-body">
+        {% for entry in recent_rounds %}
+          <div class="d-flex align-items-center mb-3 p-2 bg-light rounded flex-wrap">
+            <div class="me-3 fw-bold text-secondary" style="min-width:60px;">{{ entry.round.round_number }}회</div>
+            {% if entry.winning_nums %}
+              {% for num in entry.winning_nums %}
+                {% if num <= 10 %}
+                  <span class="lotto-ball ball-1-10">{{ num }}</span>
+                {% elif num <= 20 %}
+                  <span class="lotto-ball ball-11-20">{{ num }}</span>
+                {% elif num <= 30 %}
+                  <span class="lotto-ball ball-21-30">{{ num }}</span>
+                {% elif num <= 40 %}
+                  <span class="lotto-ball ball-31-40">{{ num }}</span>
+                {% else %}
+                  <span class="lotto-ball ball-41-45">{{ num }}</span>
+                {% endif %}
+              {% endfor %}
+              <span class="mx-2 text-muted">+</span>
+              {% with b=entry.bonus %}
+                {% if b <= 10 %}
+                  <span class="lotto-ball ball-1-10">{{ b }}</span>
+                {% elif b <= 20 %}
+                  <span class="lotto-ball ball-11-20">{{ b }}</span>
+                {% elif b <= 30 %}
+                  <span class="lotto-ball ball-21-30">{{ b }}</span>
+                {% elif b <= 40 %}
+                  <span class="lotto-ball ball-31-40">{{ b }}</span>
+                {% else %}
+                  <span class="lotto-ball ball-41-45">{{ b }}</span>
+                {% endif %}
+              {% endwith %}
+            {% else %}
+              <span class="text-muted">번호 정보 없음</span>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

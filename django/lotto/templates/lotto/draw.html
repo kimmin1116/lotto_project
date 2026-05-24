@@ -1,0 +1,91 @@
+{% extends 'lotto/base.html' %}
+{% block title %}관리자 대시보드{% endblock %}
+
+{% block content %}
+<h3 class="mb-4">🛠️ 관리자 대시보드</h3>
+
+<!-- 새 회차 생성 -->
+<div class="card shadow mb-4">
+  <div class="card-header bg-primary text-white">
+    <h5 class="mb-0">새 회차 생성</h5>
+  </div>
+  <div class="card-body">
+    <form method="post" class="row g-3">
+      {% csrf_token %}
+      <div class="col-md-4">
+        <label class="form-label">회차 번호</label>
+        <input type="number" name="round_number" class="form-control" required min="1">
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">추첨일</label>
+        <input type="date" name="draw_date" class="form-control" required>
+      </div>
+      <div class="col-md-4 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary w-100">회차 생성</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 회차 목록 -->
+<div class="card shadow">
+  <div class="card-header bg-dark text-white">
+    <h5 class="mb-0">회차 목록</h5>
+  </div>
+  <div class="card-body p-0">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>회차</th>
+          <th>추첨일</th>
+          <th>상태</th>
+          <th>당첨 번호</th>
+          <th>판매 수</th>
+          <th>액션</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in rounds_data %}
+          {% with round=entry.round %}
+          <tr>
+            <td><strong>{{ round.round_number }}회</strong></td>
+            <td>{{ round.draw_date }}</td>
+            <td>
+              <span class="badge {% if round.status == 'open' %}bg-success{% elif round.status == 'drawn' %}bg-primary{% else %}bg-secondary{% endif %}">
+                {{ round.get_status_display }}
+              </span>
+            </td>
+            <td>
+              {% if entry.winning_nums %}
+                {% for num in entry.winning_nums %}
+                  <small class="badge bg-light text-dark border">{{ num }}</small>
+                {% endfor %}
+                <small class="badge bg-warning text-dark">+{{ entry.bonus }}</small>
+              {% else %}
+                -
+              {% endif %}
+            </td>
+            <td>{{ entry.ticket_count }}장</td>
+            <td>
+              {% if round.status == 'open' %}
+                <form method="post" action="{% url 'lotto:draw' round.id %}" class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-warning"
+                          onclick="return confirm('{{ round.round_number }}회차 추첨을 진행하시겠습니까?')">
+                    추첨 실행
+                  </button>
+                </form>
+              {% else %}
+                <span class="text-muted">완료</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endwith %}
+        {% empty %}
+          <tr><td colspan="6" class="text-center text-muted py-3">회차가 없습니다.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

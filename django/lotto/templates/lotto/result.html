@@ -1,0 +1,95 @@
+{% extends 'lotto/base.html' %}
+{% block title %}당첨 확인{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8">
+    <h3 class="mb-4">🏆 당첨 확인 - 제 {{ round.round_number }}회</h3>
+
+    {% if winning %}
+      <div class="card shadow mb-4">
+        <div class="card-header bg-dark text-white">
+          <h5 class="mb-0">🎯 당첨 번호</h5>
+        </div>
+        <div class="card-body text-center py-3">
+          {% for num in winning_nums %}
+            {% if num <= 10 %}
+              <span class="lotto-ball ball-1-10">{{ num }}</span>
+            {% elif num <= 20 %}
+              <span class="lotto-ball ball-11-20">{{ num }}</span>
+            {% elif num <= 30 %}
+              <span class="lotto-ball ball-21-30">{{ num }}</span>
+            {% elif num <= 40 %}
+              <span class="lotto-ball ball-31-40">{{ num }}</span>
+            {% else %}
+              <span class="lotto-ball ball-41-45">{{ num }}</span>
+            {% endif %}
+          {% endfor %}
+          <span class="mx-2 fs-4 text-muted">+</span>
+          {% with b=winning.bonus %}
+            {% if b <= 10 %}
+              <span class="lotto-ball ball-1-10 ball-bonus">{{ b }}</span>
+            {% elif b <= 20 %}
+              <span class="lotto-ball ball-11-20 ball-bonus">{{ b }}</span>
+            {% elif b <= 30 %}
+              <span class="lotto-ball ball-21-30 ball-bonus">{{ b }}</span>
+            {% elif b <= 40 %}
+              <span class="lotto-ball ball-31-40 ball-bonus">{{ b }}</span>
+            {% else %}
+              <span class="lotto-ball ball-41-45 ball-bonus">{{ b }}</span>
+            {% endif %}
+          {% endwith %}
+          <div class="text-muted small mt-2">보너스 번호는 분홍색 테두리</div>
+        </div>
+      </div>
+    {% else %}
+      <div class="alert alert-warning">아직 추첨이 진행되지 않았습니다.</div>
+    {% endif %}
+
+    <!-- 내 번호들 -->
+    {% for item in lines_data %}
+      <div class="card shadow-sm mb-3">
+        <div class="card-body">
+          <div class="d-flex align-items-center flex-wrap">
+            <span class="me-3 fw-bold text-muted">{{ forloop.counter }}번</span>
+            {% for num in item.numbers %}
+              {% if num <= 10 %}
+                <span class="lotto-ball ball-1-10 {% if item.matched and num in item.matched %}ball-matched{% endif %}">{{ num }}</span>
+              {% elif num <= 20 %}
+                <span class="lotto-ball ball-11-20 {% if item.matched and num in item.matched %}ball-matched{% endif %}">{{ num }}</span>
+              {% elif num <= 30 %}
+                <span class="lotto-ball ball-21-30 {% if item.matched and num in item.matched %}ball-matched{% endif %}">{{ num }}</span>
+              {% elif num <= 40 %}
+                <span class="lotto-ball ball-31-40 {% if item.matched and num in item.matched %}ball-matched{% endif %}">{{ num }}</span>
+              {% else %}
+                <span class="lotto-ball ball-41-45 {% if item.matched and num in item.matched %}ball-matched{% endif %}">{{ num }}</span>
+              {% endif %}
+            {% endfor %}
+
+            {% if winning %}
+              <div class="ms-3">
+                {% if item.line.rank == 1 %}
+                  <span class="rank-badge bg-warning text-dark">🏆 1등!</span>
+                {% elif item.line.rank == 2 %}
+                  <span class="rank-badge bg-warning text-dark">🥈 2등!</span>
+                {% elif item.line.rank == 3 %}
+                  <span class="rank-badge bg-primary text-white">🥉 3등!</span>
+                {% elif item.line.rank == 4 %}
+                  <span class="rank-badge bg-info text-dark">4등</span>
+                {% elif item.line.rank == 5 %}
+                  <span class="rank-badge bg-success text-white">5등</span>
+                {% else %}
+                  <span class="text-muted">아쉽네요 😢</span>
+                {% endif %}
+                <small class="text-muted ms-2">{{ item.matched_count }}개 일치</small>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+
+    <a href="{% url 'lotto:my_tickets' %}" class="btn btn-secondary mt-2">← 내 티켓으로 돌아가기</a>
+  </div>
+</div>
+{% endblock %}
